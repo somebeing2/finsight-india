@@ -1,0 +1,32 @@
+All that you need to know about The Arch : RAG and Agentic AI Hackathon
+Hosted on Unstop, this high-stakes engineering hackathon challenges you to build scalable, production-ready Agentic AI and Advanced RAG (Retrieval-Augmented Generation) frameworks.
+
+This is a full-stack technical and business challenge. The best teams will not just build basic wrappers; they will architect systems that maintain absolute contextual fidelity under rigorous stress tests and deliver clear, real-world utility.
+
+Eligibility:
+
+Open to all undergraduate and postgraduate students across India.
+Students from any college, university, or academic background (B.Tech, M.Tech, MBA, Statistics, etc.) are welcome.
+No prior production-level AI experience is required, but a strong technical grounding is highly recommended.
+Team Structure:
+
+Team Size: 1 to 3 members.
+Inter-college teams and inter-specialization teams are highly encouraged.
+Each participant can register with only one team. Duplicate registrations will lead to disqualification.
+All members must have an active Unstop account.
+Problem Statement & Format:
+
+Participants must select one of the following domain tracks to build their system around:
+
+Healthcare
+Finance
+FMCG
+Entertainment
+Manufacturing
+Legal Services
+The Evaluation Structure:
+
+Round 1: Architecture & Implementation Submission
+Submit a comprehensive case study PPT (max 20 slides), production code via GitHub, and a live working demo link.
+Round 2: Grand Finale Presentation
+12 minutes of live presentation followed by 8 minutes of Q&A before an expert panel of judges. 

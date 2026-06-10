@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
+:root {
+  --bg-primary: #f8faff;
+  --bg-sidebar: #0f1f5a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", system-ui, sans-serif;
+  background-color: var(--bg-primary);
+  color: #1a202c;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e0;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a0aec0;
+}
+
+/* Streaming cursor animation */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.streaming-cursor::after {
+  content: "▋";
+  animation: blink 1s step-start infinite;
+  color: #3b5bdb;
+  margin-left: 1px;
+}
+
+/* Thinking step slide-in */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.slide-in {
+  animation: slideIn 0.25s ease-out forwards;
+}
+
+/* Citation card hover */
+.citation-card {
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.citation-card:hover {
+  border-color: #3b5bdb;
+  box-shadow: 0 0 0 2px rgba(59, 91, 219, 0.12);
+}
+
+/* Prose-like message content */
+.message-content p {
+  margin-bottom: 0.75rem;
+}
+.message-content h2,
+.message-content h3 {
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.4rem;
+}
+.message-content ul,
+.message-content ol {
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+.message-content li {
+  margin-bottom: 0.25rem;
+}
+.message-content strong {
+  font-weight: 600;
+}
