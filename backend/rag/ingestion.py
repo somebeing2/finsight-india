@@ -189,8 +189,11 @@ def ingest_document(
     meta_file.parent.mkdir(parents=True, exist_ok=True)
     existing: list = []
     if meta_file.exists():
-        with open(meta_file) as fh:
-            existing = json.load(fh)
+        try:
+            with open(meta_file) as fh:
+                existing = json.load(fh)
+        except (json.JSONDecodeError, OSError):
+            existing = []
     existing.append(doc_meta)
     with open(meta_file, "w") as fh:
         json.dump(existing, fh, indent=2)

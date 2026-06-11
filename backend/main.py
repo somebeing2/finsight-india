@@ -1,22 +1,27 @@
+import asyncio
+import json
 import os
+import re
+import tempfile
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Optional
 
-import asyncio
-from concurrent.futures import ThreadPoolExecutor
-
+import pypdf
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from groq import AsyncGroq
 from pydantic import BaseModel
 
-_executor = ThreadPoolExecutor(max_workers=2)
+from config import DATA_DIR, GROQ_API_KEY, GROQ_MODEL
 
-from config import DATA_DIR
 from rag.ingestion import delete_document, get_all_document_metadata, ingest_document
 from rag.retriever import refresh_all_retrievers
 from rag.agent import run_agent
+
+_executor = ThreadPoolExecutor(max_workers=2)
 
 app = FastAPI(title="FinSight India API", version="1.0.0")
 
@@ -67,7 +72,7 @@ async def upload_document(
     year: Optional[str] = Form(None),
 ):
     """Upload and ingest a PDF document into the knowledge base."""
-    if not (file.filename or "").endswith(".pdf"):
+    if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported")
 
     upload_id = str(uuid.uuid4())
@@ -78,7 +83,7 @@ async def upload_document(
         f.write(content)
 
     try:
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         result = await loop.run_in_executor(
             _executor,
             lambda: ingest_document(
@@ -107,10 +112,6 @@ async def upload_document(
 @app.post("/api/documents/extract-metadata")
 async def extract_metadata(file: UploadFile = File(...)):
     """Extract document metadata from a PDF using LLM — title, type, year, company, circular number."""
-    import tempfile, pypdf
-    from groq import AsyncGroq
-    from config import GROQ_API_KEY, GROQ_MODEL
-
     content = await file.read()
     with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
         tmp.write(content)
@@ -150,7 +151,6 @@ Respond with ONLY the JSON object, no explanation."""
             max_tokens=200,
             temperature=0,
         )
-        import json, re
         text = resp.choices[0].message.content.strip()
         match = re.search(r"\{.*\}", text, re.DOTALL)
         if match:
