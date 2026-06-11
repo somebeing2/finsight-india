@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, ChevronDown, ChevronUp, FileText, Building2, FileStack } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronUp, Building2, FileStack } from "lucide-react";
 import { Citation } from "./types";
 
 interface CitationPanelProps {

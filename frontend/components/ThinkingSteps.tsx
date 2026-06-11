@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Search, FileText, CheckCircle, Loader2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, Brain, CheckCircle, Loader2 } from "lucide-react";
 import { ThinkingStep } from "./types";
 
 interface ThinkingStepsProps {
@@ -9,9 +9,11 @@ interface ThinkingStepsProps {
   isStreaming: boolean;
 }
 
-const stepIcon = (step: ThinkingStep) => {
+const stepIcon = (step: ThinkingStep, isStreaming: boolean) => {
   if (step.type === "thinking")
-    return <Loader2 className="w-3.5 h-3.5 text-navy-500 animate-spin flex-shrink-0" />;
+    return isStreaming
+      ? <Loader2 className="w-3.5 h-3.5 text-navy-500 animate-spin flex-shrink-0" />
+      : <Brain className="w-3.5 h-3.5 text-navy-500 flex-shrink-0" />;
   if (step.type === "tool_call")
     return <Search className="w-3.5 h-3.5 text-gold-500 flex-shrink-0" />;
   return <CheckCircle className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />;
@@ -37,7 +39,7 @@ export default function ThinkingSteps({ steps, isStreaming }: ThinkingStepsProps
         className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-navy-700 hover:bg-navy-100/50 transition-colors"
       >
         <span className="flex items-center gap-1.5">
-          <FileText className="w-3.5 h-3.5" />
+          <Brain className="w-3.5 h-3.5" />
           Research steps {isStreaming && steps.length === 0 ? "…" : `(${steps.length})`}
         </span>
         {expanded ? (
@@ -54,7 +56,7 @@ export default function ThinkingSteps({ steps, isStreaming }: ThinkingStepsProps
               key={i}
               className="slide-in flex items-start gap-2 text-xs text-gray-600"
             >
-              <span className="mt-0.5">{stepIcon(step)}</span>
+              <span className="mt-0.5">{stepIcon(step, isStreaming)}</span>
               <span className="flex-1 leading-relaxed">
                 {stepLabel(step) && (
                   <span className="font-medium text-navy-600 mr-1">

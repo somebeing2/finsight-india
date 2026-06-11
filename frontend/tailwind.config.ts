@@ -13,6 +13,8 @@ const config: Config = {
           50: "#f0f4ff",
           100: "#e0e9ff",
           200: "#c7d7fe",
+          300: "#9ab4fb",
+          400: "#6b8af5",
           500: "#3b5bdb",
           600: "#2f4ac0",
           700: "#243c9e",

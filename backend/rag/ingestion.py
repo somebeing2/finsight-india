@@ -202,8 +202,11 @@ def get_all_document_metadata() -> list[dict]:
     meta_file = Path(DATA_DIR) / "documents.json"
     if not meta_file.exists():
         return []
-    with open(meta_file) as f:
-        return json.load(f)
+    try:
+        with open(meta_file) as f:
+            return json.load(f)
+    except (json.JSONDecodeError, OSError):
+        return []
 
 
 def delete_document(doc_id: str) -> bool:
