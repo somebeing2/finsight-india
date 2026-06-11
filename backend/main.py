@@ -3,10 +3,15 @@ import uuid
 from pathlib import Path
 from typing import Optional
 
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+
+_executor = ThreadPoolExecutor(max_workers=2)
 
 from config import DATA_DIR
 from rag.ingestion import delete_document, get_all_document_metadata, ingest_document
@@ -73,13 +78,17 @@ async def upload_document(
         f.write(content)
 
     try:
-        result = ingest_document(
-            file_path=str(upload_path),
-            doc_type=doc_type,
-            title=title,
-            company=company or None,
-            circular_number=circular_number or None,
-            year=year or None,
+        loop = asyncio.get_event_loop()
+        result = await loop.run_in_executor(
+            _executor,
+            lambda: ingest_document(
+                file_path=str(upload_path),
+                doc_type=doc_type,
+                title=title,
+                company=company or None,
+                circular_number=circular_number or None,
+                year=year or None,
+            ),
         )
         if "error" in result:
             raise HTTPException(status_code=400, detail=result["error"])

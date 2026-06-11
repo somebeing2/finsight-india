@@ -35,7 +35,7 @@ function MessageBubble({ message }: { message: Message }) {
         </div>
       )}
 
-      <div className={`max-w-[82%] ${isUser ? "max-w-[70%]" : ""}`}>
+      <div className={isUser ? "max-w-[70%]" : "max-w-[82%]"}>
         {!isUser && message.thinkingSteps && (
           <ThinkingSteps
             steps={message.thinkingSteps}
@@ -192,7 +192,7 @@ export default function HomePage() {
           }
         }
       }
-    } catch (err) {
+    } catch {
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantMsg.id

@@ -177,10 +177,11 @@ async def run_agent(query: str) -> AsyncGenerator[str, None]:
         )
 
         message = response.choices[0].message
-        messages.append(_message_to_dict(message))
 
         if not message.tool_calls:
-            break
+            break  # Don't append — streaming call will generate fresh answer
+
+        messages.append(_message_to_dict(message))
 
         for tool_call in message.tool_calls:
             func_name = tool_call.function.name
