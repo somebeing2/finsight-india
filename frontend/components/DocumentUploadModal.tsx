@@ -67,14 +67,16 @@ export default function DocumentUploadModal({ onClose, onSuccess }: UploadModalP
     try {
       const res = await fetch("/api/documents/upload", { method: "POST", body: form });
       if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.detail || "Upload failed");
+        let errMsg = `Upload failed (${res.status})`;
+        try { const d = await res.json(); errMsg = d.detail || errMsg; } catch {}
+        throw new Error(errMsg);
       }
       setStatus("success");
       setTimeout(() => { onSuccess(); onClose(); }, 1200);
     } catch (err: unknown) {
       setStatus("error");
-      setErrorMsg(err instanceof Error ? err.message : "Upload failed");
+      const msg = err instanceof Error ? err.message : "Upload failed";
+      setErrorMsg(msg.includes("not valid JSON") || msg.includes("fetch") ? "Cannot reach backend — is the server running on port 8000?" : msg);
     }
   };
 
