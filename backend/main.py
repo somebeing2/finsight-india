@@ -95,6 +95,70 @@ async def upload_document(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.post("/api/documents/extract-metadata")
+async def extract_metadata(file: UploadFile = File(...)):
+    """Extract document metadata from a PDF using LLM — title, type, year, company, circular number."""
+    import tempfile, pypdf
+    from groq import AsyncGroq
+    from config import GROQ_API_KEY, GROQ_MODEL
+
+    content = await file.read()
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
+        tmp.write(content)
+        tmp_path = tmp.name
+
+    try:
+        reader = pypdf.PdfReader(tmp_path)
+        pages_to_read = min(3, len(reader.pages))
+        raw_text = ""
+        for i in range(pages_to_read):
+            raw_text += reader.pages[i].extract_text() or ""
+        raw_text = raw_text[:3000]
+    finally:
+        os.unlink(tmp_path)
+
+    if not raw_text.strip():
+        return {"title": "", "doc_type": "annual_report", "year": "", "company": "", "circular_number": ""}
+
+    client = AsyncGroq(api_key=GROQ_API_KEY)
+    prompt = f"""You are analyzing an Indian financial document. Extract the following metadata from the text below.
+Return ONLY a valid JSON object with these exact keys:
+- "title": full descriptive title of the document
+- "doc_type": either "annual_report" or "rbi_circular" (or "annual_report" if unsure)
+- "year": financial year or calendar year (e.g. "FY2024", "2024-25", "2024")
+- "company": company name if annual report, else empty string
+- "circular_number": RBI circular reference number if RBI circular (e.g. "RBI/2024-25/42"), else empty string
+
+Document text (first 3 pages):
+{raw_text}
+
+Respond with ONLY the JSON object, no explanation."""
+
+    try:
+        resp = await client.chat.completions.create(
+            model=GROQ_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=200,
+            temperature=0,
+        )
+        import json, re
+        text = resp.choices[0].message.content.strip()
+        match = re.search(r"\{.*\}", text, re.DOTALL)
+        if match:
+            metadata = json.loads(match.group())
+            return {
+                "title": metadata.get("title", ""),
+                "doc_type": metadata.get("doc_type", "annual_report"),
+                "year": metadata.get("year", ""),
+                "company": metadata.get("company", ""),
+                "circular_number": metadata.get("circular_number", ""),
+            }
+    except Exception:
+        pass
+
+    return {"title": file.filename or "", "doc_type": "annual_report", "year": "", "company": "", "circular_number": ""}
+
+
 @app.get("/api/documents")
 async def list_documents():
     """List all ingested documents in the knowledge base."""
