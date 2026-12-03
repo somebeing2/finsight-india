@@ -2,7 +2,7 @@ FinSight India 🇮🇳
 Agentic RAG financial research assistant for Indian markets
 FinSight India enables deep financial research over Indian company annual reports and RBI regulatory circulars. It combines hybrid retrieval (dense semantic + BM25 sparse, fused with Reciprocal Rank Fusion) with agentic tool-calling to deliver cited answers in real time.
 
-Why this exists: Financial documents are long, jargon-heavy, and regulation-dense. Pure vector search misses exact-match terms (section numbers, ratios, circular IDs); pure keyword search misses paraphrases. FinSight uses both, lets an agent decide which knowledge base to query, and cites every claim — the same architecture family I deployed in production during my AI/ML internship at Federal Bank, where a related pipeline improved NL2SQL accuracy from 25.9% to 83.0% on a 1,000-query test set.
+Why this exists: Financial documents are long, jargon-heavy, and regulation-dense. Pure vector search misses exact-match terms (section numbers, ratios, circular IDs); pure keyword search misses paraphrases. FinSight uses both, lets an agent decide which knowledge base to query, and cites every claim.
 
  Architecture
 text
